@@ -15,6 +15,7 @@ Live: https://watchlist.satho-net.de · 📜 [Changelog](CHANGELOG.md) · ⚖️
 - **Geteilte Listen** mit mehreren Mitgliedern
 - **Konten** mit Login, Registrierung und Passwort-Reset
 - **Datei-Drop** (`/drop.html`) – Dateien und Text direkt zwischen eigenen Geräten und zu Freunden schicken (WebRTC, Daten gehen nicht über den Server)
+- **Datei-Upload** (`/upload.html`) – Dateien bis 3 GB auf den Server laden und per Link weitergeben, Herunterladen geht ohne Konto
 - **Watch-Party** (`/party.html`) – Videos gemeinsam und synchron schauen: YouTube, Trailer, direkte Video-Links (mp4, webm, m3u8) oder eigene Dateien per Drag & Drop, mit Chat und Warteschlange
 - **Geheimlink** (`/secret.html`) – Text im Browser verschlüsseln, Link funktioniert genau einmal
 - **Benachrichtigungen** (`/push.html`) – Web-Push aufs Handy/den PC bei Logins und Freundschaftsanfragen, plus Webhook für eigene Skripte
@@ -35,7 +36,7 @@ Alle Anfragen an TMDB, RAWG und AniList laufen über den Server. Die API-Keys bl
 
 ```
 server.js             Express-Server mit den Watchlist-API-Routen
-features/             Zusatzfunktionen: Datei-Drop, Watch-Party, Geheimlinks, Push
+features/             Zusatzfunktionen: Datei-Drop, Datei-Upload, Watch-Party, Geheimlinks, Push
 cockpit.js            Messwerte & Ausfall-Erkennung fürs Server-Cockpit
 public/               Frontend (wird statisch ausgeliefert)
 scripts/              .env ver-/entschlüsseln, Datenbank-Backup
@@ -82,6 +83,10 @@ Der Server läuft dann auf `http://localhost:3000` (bzw. dem `PORT` aus der `.en
 | `TMDB_API_KEY` | Key von [themoviedb.org](https://www.themoviedb.org/settings/api) |
 | `RAWG_API_KEY` | Key von [rawg.io](https://rawg.io/apidocs) |
 | `DEVELOPER_USERS` | Benutzernamen mit Zugriff aufs Server-Cockpit (kommagetrennt) |
+| `UPLOAD_DIR` | Ordner für hochgeladene Dateien (Standard: `uploads/`) |
+| `UPLOAD_MAX_GB` | Größte erlaubte Datei (Standard: 3) |
+| `UPLOAD_USER_GB` | Speicherplatz pro Nutzer (Standard: 10) |
+| `UPLOAD_RESERVE_GB` | So viel Platz bleibt auf der Platte immer frei (Standard: 5) |
 
 Einen sicheren `JWT_SECRET` erzeugen:
 
@@ -197,6 +202,13 @@ Die APK landet dann als Release auf GitHub. Updates einfach über die alte App i
 Datei-Drop und Watch-Party nutzen Server-Sent Events (`/api/drop/events`, `/api/party/:code/events`). Der Server setzt `X-Accel-Buffering: no` und schickt alle 25 s ein Ping, das reicht mit den nginx-Standardeinstellungen. Watch-Party-Räume und Drop-Geräte leben nur im Arbeitsspeicher – nach einem Neustart verbinden sich die Seiten von selbst neu, offene Räume sind dann aber weg.
 
 Datei-Drop verbindet die Geräte direkt (STUN, kein eigener TURN-Server). Im selben WLAN klappt das immer; zwischen manchen Mobilfunknetzen kann die direkte Verbindung scheitern.
+
+## Datei-Upload
+
+- **Hochladen** können alle mit Konto, **herunterladen** alle, die den Link haben.
+- Dateien werden nach 1, 7 oder 30 Tagen automatisch gelöscht, abgebrochene Uploads nach 24 Stunden.
+- Der Browser schickt die Datei in Stücken unter 1 MB. Damit reicht das nginx-Standardlimit (`client_max_body_size 1m`), und nach einem Verbindungsabbruch geht der Upload an derselben Stelle weiter, solange die Seite offen bleibt.
+- Die Dateien liegen unverschlüsselt in `uploads/` und sind nicht im Datenbank-Backup enthalten.
 
 ## Hinweis zu sqlite3
 

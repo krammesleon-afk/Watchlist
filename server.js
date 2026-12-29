@@ -22,7 +22,8 @@ const CORS_ORIGINS = (process.env.CORS_ORIGINS || 'http://localhost:3000')
   .map((s) => s.trim());
 
 // ============ MIDDLEWARE SETUP ============
-app.use(morgan('dev'));
+// Upload-Stücke nicht einzeln loggen, eine 3-GB-Datei wären über 3000 Zeilen
+app.use(morgan('dev', { skip: (req, res) => req.method === 'PUT' && req.originalUrl.startsWith('/api/files/') && res.statusCode < 400 }));
 app.use(
   cors({
     origin: CORS_ORIGINS,
@@ -249,7 +250,7 @@ const RAWG_BASE_URL = 'https://api.rawg.io/api';
 const ANILIST_API_URL = 'https://graphql.anilist.co';
 
 // ============ ZUSATZFUNKTIONEN (features/) ============
-// Datei-Drop, Watch-Party, Geheimlinks, Push-Benachrichtigungen
+// Datei-Drop, Watch-Party, Geheimlinks, Datei-Upload, Push-Benachrichtigungen
 const features = require('./features')({ app, db, authenticateToken });
 
 // ============ ROUTES: AUTH ============

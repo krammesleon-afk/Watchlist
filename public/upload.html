@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Datei-Upload – Satho-Net</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/satho-page.css">
+<link rel="stylesheet" href="/icons.css">
+<style>
+  main { max-width: 760px; }
+  .dropzone { display: block; text-align: center; padding: 34px 20px; border: 2px dashed var(--glass-border-hover);
+    border-radius: 14px; cursor: pointer; transition: border-color 0.2s ease, background 0.2s ease; }
+  .dropzone:hover, .dropzone.over, .dropzone:focus-within { border-color: var(--accent-a); background: rgba(246, 162, 76, 0.07); }
+  .dropzone input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .dropzone strong { display: block; }
+  .file { padding: 12px 0; }
+  .file + .file { border-top: 1px solid var(--glass-border); }
+  .file-name { font-weight: 600; font-size: 0.92rem; overflow-wrap: anywhere; }
+  .file .row { margin-top: 8px; }
+  progress { width: 100%; height: 8px; margin-top: 8px; accent-color: var(--accent-a); }
+  .center { text-align: center; padding: 30px 20px; }
+  .center .big { font-size: 2.6rem; }
+  .center .file-name { font-size: 1.1rem; margin: 0; }
+  a.btn { display: inline-block; text-decoration: none; }
+</style>
+<script src="/icons.js" defer></script>
+<script src="/auth-common.js" defer></script>
+<script src="/bg-dim.js"></script>
+</head>
+<body>
+
+<div id="bg-image-layer"></div>
+<div id="bg-scrim"></div>
+
+<main>
+  <div class="page-head">
+    <h1><span data-ic="upload"></span>Datei-Upload</h1>
+    <p id="head-text">Große Dateien hochladen und den Link weitergeben. Zum Herunterladen braucht niemand ein Konto.</p>
+  </div>
+
+  <!-- Hochladen -->
+  <section id="manage" class="hidden">
+    <div class="panel">
+      <label class="dropzone" id="dropzone">
+        <input type="file" id="file-input" multiple>
+        <strong>Dateien auswählen oder hierher ziehen</strong>
+        <span class="muted" id="limit-text">Bis 3 GB pro Datei</span>
+      </label>
+      <div class="row" style="margin-top:12px">
+        <label class="muted" for="expiry">Automatisch löschen nach</label>
+        <select id="expiry">
+          <option value="1d">1 Tag</option>
+          <option value="7d" selected>7 Tagen</option>
+          <option value="30d">30 Tagen</option>
+        </select>
+      </div>
+      <div id="uploads"></div>
+    </div>
+
+    <div class="section-label">Deine Dateien</div>
+    <div class="panel">
+      <div id="files"></div>
+      <p class="faint" id="usage" style="margin:8px 0 0"></p>
+    </div>
+  </section>
+
+  <!-- Herunterladen -->
+  <section id="view" class="hidden">
+    <div class="panel center hidden" id="view-file">
+      <div class="big">📦</div>
+      <p class="file-name" id="view-name"></p>
+      <p class="muted" id="view-info"></p>
+      <a class="btn" id="view-download">Herunterladen</a>
+      <p class="faint" style="margin:16px 0 0">Öffne nur Dateien von Leuten, denen du vertraust.</p>
+    </div>
+    <div class="panel center hidden" id="view-gone">
+      <div class="big">💨</div>
+      <p>Diese Datei gibt es nicht (mehr).</p>
+      <p class="muted">Sie wurde gelöscht, ist abgelaufen oder der Link ist unvollständig.</p>
+    </div>
+    <div class="panel center hidden" id="view-error">
+      <p>Der Server ist gerade nicht erreichbar.</p>
+      <button class="btn" onclick="location.reload()">Nochmal versuchen</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  watchlist.satho-net.de &middot; <a href="/">Startseite</a>
+</footer>
+
+<script src="/satho-page.js"></script>
+<script src="/upload.js" defer></script>
+</body>
+</html>

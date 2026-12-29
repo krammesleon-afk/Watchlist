@@ -1,5 +1,16 @@
 # Watchlist App - Changelog 🎬
 
+## 29. Dezember 2026 – Datei-Upload bis 3 GB
+
+### ✨ Neu
+- **Datei-Upload** (`/upload.html`): Dateien bis 3 GB hochladen und per Link weitergeben. Herunterladen geht ohne Konto, auch wenn der Absender offline ist. Dateien löschen sich nach 1, 7 oder 30 Tagen von selbst
+
+### 🔧 Technik
+- Neues Modul `features/files.js` (Tabelle `files`, Ordner `uploads/`): Upload in Stücken unter 1 MB mit automatischem Fortsetzen, Downloads mit Range-Unterstützung
+- Grenzen über `UPLOAD_MAX_GB`, `UPLOAD_USER_GB` und `UPLOAD_RESERVE_GB` einstellbar
+
+---
+
 ## 6. November 2026 – Quellenangabe für TMDB, AniList und RAWG
 
 ### ✨ Neu
